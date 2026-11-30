@@ -815,6 +815,46 @@ def render_index_html(
 """
 
 
+def preserve_unchanged_modified(records: list[dict], jsonl_gz_path: str) -> int:
+    """
+    Prevent bulk weekly timestamp churn from NASA's Science Discovery Engine (SDE),
+    which re-stamps extras_modified on ~22,000 unchanged datasets every week.
+    Preserves the previously recorded `modified` date whenever all substantive
+    content/metadata fields are identical; real content revisions and newly added
+    datasets retain their fresh upstream `modified` date.
+    """
+    if not os.path.isfile(jsonl_gz_path):
+        return 0
+    prev_by_slug: dict[str, dict] = {}
+    try:
+        with gzip.open(jsonl_gz_path, "rt", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                rec = json.loads(line)
+                slug = rec.get("slug")
+                if slug:
+                    prev_by_slug[slug] = rec
+    except Exception as exc:
+        print(f"[warn] Could not read previous JSONL for modified-date preservation ({exc})", flush=True)
+        return 0
+
+    preserved = 0
+    for rec in records:
+        prev = prev_by_slug.get(rec["slug"])
+        if not prev:
+            continue
+        prev_mod = prev.get("modified") or ""
+        if not prev_mod or rec.get("modified") == prev_mod:
+            continue
+        # Compare all substantive fields (everything except `modified`)
+        if {k: v for k, v in rec.items() if k != "modified"} == {k: v for k, v in prev.items() if k != "modified"}:
+            rec["modified"] = prev_mod
+            preserved += 1
+    return preserved
+
+
 def main():
     t_start = time.time()
     force_refresh = os.environ.get("FORCE_REFRESH", "0") == "1" or "--force" in sys.argv
@@ -838,6 +878,10 @@ def main():
             f"Sanity guard triggered: only harvested {total:,} datasets (minimum required: {min_floor:,}). "
             "Aborting without modifying existing mirror."
         )
+
+    preserved_mod = preserve_unchanged_modified(records, JSONL_GZ_FILE)
+    if preserved_mod:
+        print(f"[norm] Preserved previous modified date on {preserved_mod:,} unchanged datasets (suppressed timestamp-only churn)", flush=True)
 
     os.makedirs(DATASET_DIR, exist_ok=True)
     os.makedirs(ASSETS_DIR, exist_ok=True)

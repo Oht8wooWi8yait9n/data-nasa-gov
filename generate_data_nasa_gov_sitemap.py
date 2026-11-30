@@ -31,8 +31,10 @@ import gzip
 import io
 import json
 import os
+import random
 import re
 import sys
+import threading
 import time
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -101,7 +103,8 @@ SOLR_FIELDS = ",".join([
 
 PAGE_SIZE = 1000
 PAGE_STEP = 950  # 50-record overlap eliminates offset-boundary skips during live CKAN updates
-MAX_WORKERS = int(os.environ.get("MAX_WORKERS", "4"))
+MAX_WORKERS = int(os.environ.get("MAX_WORKERS", "2"))
+REQUEST_DELAY_SEC = float(os.environ.get("REQUEST_DELAY_SEC", "0.5"))
 CHUNK_SIZE = 10000
 MIN_EXPECTED_DATASETS = 30000
 
@@ -226,6 +229,9 @@ code { background: #f1f5f9; padding: 0.12rem 0.35rem; border-radius: 3px; font-s
 """
 
 
+_thread_local = threading.local()
+
+
 def create_session() -> requests.Session:
     session = requests.Session()
     session.headers.update({
@@ -233,6 +239,26 @@ def create_session() -> requests.Session:
         "Accept": "application/json, text/plain, */*",
     })
     return session
+
+
+def get_thread_session() -> requests.Session:
+    sess = getattr(_thread_local, "session", None)
+    if sess is None:
+        sess = create_session()
+        _thread_local.session = sess
+    return sess
+
+
+def reset_thread_session() -> requests.Session:
+    old = getattr(_thread_local, "session", None)
+    if old is not None:
+        try:
+            old.close()
+        except Exception:
+            pass
+    sess = create_session()
+    _thread_local.session = sess
+    return sess
 
 
 def parse_pg_array(val) -> list[str]:
@@ -313,7 +339,7 @@ def format_spatial(val) -> str:
     return s
 
 
-def fetch_ckan_page(session: requests.Session, start: int, rows: int = PAGE_SIZE, max_retries: int = 5):
+def fetch_ckan_page(session: requests.Session | None, start: int, rows: int = PAGE_SIZE, max_retries: int = 8):
     params = {
         "rows": rows,
         "start": start,
@@ -321,20 +347,44 @@ def fetch_ckan_page(session: requests.Session, start: int, rows: int = PAGE_SIZE
         "fl": SOLR_FIELDS,
     }
     last_err = None
+    sess = session or get_thread_session()
     for attempt in range(1, max_retries + 1):
         try:
-            r = session.get(CKAN_SEARCH_URL, params=params, timeout=60)
-            if r.status_code == 200 and "json" in r.headers.get("Content-Type", "").lower():
+            r = sess.get(CKAN_SEARCH_URL, params=params, timeout=(20, 90))
+            ct = r.headers.get("Content-Type", "")
+            if r.status_code == 200 and "json" in ct.lower():
                 payload = r.json()
                 if payload.get("success") and "result" in payload:
                     return payload["result"]
-            last_err = f"HTTP {r.status_code} ({r.headers.get('Content-Type', '')})"
+                last_err = f"HTTP 200 success=False ({str(payload.get('error'))[:200]})"
+            else:
+                body_snippet = r.text[:200].replace("\n", " ").strip()
+                last_err = f"HTTP {r.status_code} ({ct}): {body_snippet}"
         except Exception as exc:
             last_err = str(exc)
-        wait = min(2 ** attempt, 20)
-        print(f"  [retry {attempt}/{max_retries}] start={start} failed ({last_err}); sleeping {wait}s...", flush=True)
-        time.sleep(wait)
-    raise RuntimeError(f"Failed to fetch CKAN page start={start} after {max_retries} attempts: {last_err}")
+            if session is None:
+                sess = reset_thread_session()
+        if attempt < max_retries:
+            wait = min(3 * (2 ** (attempt - 1)), 60) + random.uniform(0.0, 2.0)
+            print(f"  [retry {attempt}/{max_retries}] start={start} rows={rows} failed ({last_err}); sleeping {wait:.1f}s...", flush=True)
+            time.sleep(wait)
+    raise RuntimeError(f"Failed to fetch CKAN page start={start} rows={rows} after {max_retries} attempts: {last_err}")
+
+
+def fetch_ckan_range(start: int, rows: int = PAGE_SIZE) -> list[dict]:
+    """Fetch a CKAN Solr slice, automatically splitting into half-pages if a 1000-row request fails."""
+    try:
+        res = fetch_ckan_page(None, start, rows)
+        return res["results"]
+    except RuntimeError as exc:
+        if rows >= 500:
+            half = rows // 2
+            print(f"  [fallback] Splitting start={start} rows={rows} into two {half}-row requests after error: {exc}", flush=True)
+            part_a = fetch_ckan_page(None, start, half)["results"]
+            time.sleep(REQUEST_DELAY_SEC)
+            part_b = fetch_ckan_page(None, start + half, rows - half)["results"]
+            return part_a + part_b
+        raise
 
 
 def harvest_ckan_catalog(force_refresh: bool = False) -> tuple[int, list[dict]]:
@@ -346,8 +396,7 @@ def harvest_ckan_catalog(force_refresh: bool = False) -> tuple[int, list[dict]]:
         return cached["count"], cached["results"]
 
     t0 = time.time()
-    session = create_session()
-    first = fetch_ckan_page(session, 0, PAGE_SIZE)
+    first = fetch_ckan_page(None, 0, PAGE_SIZE)
     total_count = int(first["count"])
     all_results = list(first["results"])
     print(f"[ckan] Total reported datasets: {total_count:,} (page 0 fetched: {len(all_results)})", flush=True)
@@ -358,9 +407,9 @@ def harvest_ckan_catalog(force_refresh: bool = False) -> tuple[int, list[dict]]:
     page_results = {}
 
     def _worker(st):
-        s = create_session()
-        res = fetch_ckan_page(s, st, PAGE_SIZE)
-        return st, res["results"]
+        if REQUEST_DELAY_SEC > 0:
+            time.sleep(REQUEST_DELAY_SEC)
+        return st, fetch_ckan_range(st, PAGE_SIZE)
 
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
         futures = {ex.submit(_worker, st): st for st in starts}

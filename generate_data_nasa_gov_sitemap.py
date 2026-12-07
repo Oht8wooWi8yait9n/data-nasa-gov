@@ -815,16 +815,38 @@ def render_index_html(
 """
 
 
-def preserve_unchanged_modified(records: list[dict], jsonl_gz_path: str) -> int:
+def _is_rolling_temporal_bump(prev_temporal: str, new_temporal: str, prev_mod: str, new_mod: str) -> bool:
+    """
+    Detect NASA Science Discovery Engine (SDE) rolling temporal end-date churn,
+    where open-ended datasets have their `temporal` end-date stamped to the
+    weekly harvest date alongside `modified` (e.g. `2004-10-01/2026-11-16` ->
+    `2004-10-01/2026-11-23` while `modified` moves `2026-11-16` -> `2026-11-23`).
+    """
+    if not (prev_temporal and new_temporal and prev_mod and new_mod):
+        return False
+    prev_parts = prev_temporal.split("/")
+    new_parts = new_temporal.split("/")
+    if len(prev_parts) != 2 or len(new_parts) != 2:
+        return False
+    return (
+        prev_parts[0] == new_parts[0]
+        and prev_parts[1][:10] == prev_mod
+        and new_parts[1][:10] == new_mod
+    )
+
+
+def preserve_unchanged_modified(records: list[dict], jsonl_gz_path: str) -> tuple[int, int]:
     """
     Prevent bulk weekly timestamp churn from NASA's Science Discovery Engine (SDE),
-    which re-stamps extras_modified on ~22,000 unchanged datasets every week.
-    Preserves the previously recorded `modified` date whenever all substantive
-    content/metadata fields are identical; real content revisions and newly added
-    datasets retain their fresh upstream `modified` date.
+    which re-stamps extras_modified (and rolling `<start>/<modified>` temporal
+    end-dates) on unchanged datasets every week.
+    Preserves the previously recorded `modified` (and rolling `temporal`) date
+    whenever all substantive content/metadata fields are identical; real content
+    revisions, non-rolling temporal edits, and newly added datasets retain their
+    fresh upstream dates.
     """
     if not os.path.isfile(jsonl_gz_path):
-        return 0
+        return 0, 0
     prev_by_slug: dict[str, dict] = {}
     try:
         with gzip.open(jsonl_gz_path, "rt", encoding="utf-8") as f:
@@ -838,21 +860,34 @@ def preserve_unchanged_modified(records: list[dict], jsonl_gz_path: str) -> int:
                     prev_by_slug[slug] = rec
     except Exception as exc:
         print(f"[warn] Could not read previous JSONL for modified-date preservation ({exc})", flush=True)
-        return 0
+        return 0, 0
 
     preserved = 0
+    preserved_temporal = 0
     for rec in records:
         prev = prev_by_slug.get(rec["slug"])
         if not prev:
             continue
         prev_mod = prev.get("modified") or ""
-        if not prev_mod or rec.get("modified") == prev_mod:
+        new_mod = rec.get("modified") or ""
+        if not prev_mod or new_mod == prev_mod:
             continue
-        # Compare all substantive fields (everything except `modified`)
-        if {k: v for k, v in rec.items() if k != "modified"} == {k: v for k, v in prev.items() if k != "modified"}:
+        # Compare all substantive fields (excluding `modified` and `temporal`)
+        if {k: v for k, v in rec.items() if k not in ("modified", "temporal")} != {
+            k: v for k, v in prev.items() if k not in ("modified", "temporal")
+        }:
+            continue
+        prev_temp = prev.get("temporal") or ""
+        new_temp = rec.get("temporal") or ""
+        if new_temp == prev_temp:
             rec["modified"] = prev_mod
             preserved += 1
-    return preserved
+        elif _is_rolling_temporal_bump(prev_temp, new_temp, prev_mod, new_mod):
+            rec["modified"] = prev_mod
+            rec["temporal"] = prev_temp
+            preserved += 1
+            preserved_temporal += 1
+    return preserved, preserved_temporal
 
 
 def main():
@@ -879,9 +914,14 @@ def main():
             "Aborting without modifying existing mirror."
         )
 
-    preserved_mod = preserve_unchanged_modified(records, JSONL_GZ_FILE)
+    preserved_mod, preserved_temp = preserve_unchanged_modified(records, JSONL_GZ_FILE)
     if preserved_mod:
-        print(f"[norm] Preserved previous modified date on {preserved_mod:,} unchanged datasets (suppressed timestamp-only churn)", flush=True)
+        extra = f", including {preserved_temp:,} rolling SDE temporal end-dates" if preserved_temp else ""
+        print(
+            f"[norm] Preserved previous modified date on {preserved_mod:,} unchanged datasets"
+            f" (suppressed timestamp-only churn{extra})",
+            flush=True,
+        )
 
     os.makedirs(DATASET_DIR, exist_ok=True)
     os.makedirs(ASSETS_DIR, exist_ok=True)

@@ -18,7 +18,7 @@ Generates:
   - Flat <urlset> XML sitemaps compatible with Onyx Web Connector:
       * sitemap.xml & data_nasa_gov_sitemap.xml      (complete mirror catalog)
       * data_nasa_gov_direct_sitemap.xml             (live data.nasa.gov URLs)
-      * sitemaps/data_nasa_gov_part{N}.xml           (staged 10,000-URL mirror chunks)
+      * sitemaps/data_nasa_gov_part{1..4}.xml        (stable hash-sharded <10k-URL mirror chunks)
       * sitemaps/theme_<theme>.xml                   (domain/theme-filtered mirror sitemaps)
   - Plain-text URL indexes (data_nasa_gov_urls.txt & data_nasa_gov_direct_urls.txt)
   - Deterministic compressed JSONL catalog (data_nasa_gov_records.jsonl.gz, mtime=0)
@@ -28,6 +28,7 @@ Generates:
 import ast
 import csv
 import gzip
+import hashlib
 import io
 import json
 import os
@@ -105,7 +106,7 @@ PAGE_SIZE = 1000
 PAGE_STEP = 950  # 50-record overlap eliminates offset-boundary skips during live CKAN updates
 MAX_WORKERS = int(os.environ.get("MAX_WORKERS", "2"))
 REQUEST_DELAY_SEC = float(os.environ.get("REQUEST_DELAY_SEC", "0.5"))
-CHUNK_SIZE = 10000
+NUM_SHARDS = 4  # Fixed SHA-256 hash shards (<10,000 URLs each; zero cross-shard cascade churn)
 MIN_EXPECTED_DATASETS = 30000
 
 MAJOR_THEME_MAP = {
@@ -661,6 +662,12 @@ def write_if_changed(path: str, content: str) -> bool:
     return True
 
 
+def shard_index_for_slug(slug: str, num_shards: int = NUM_SHARDS) -> int:
+    """Deterministic, stable shard assignment (0..num_shards-1) by dataset slug."""
+    digest = hashlib.sha256(slug.encode("utf-8")).digest()
+    return int.from_bytes(digest[:4], "big") % num_shards
+
+
 def build_flat_sitemap_xml(entries: list[tuple[str, str]]) -> str:
     """Build a flat <urlset> XML sitemap with deterministic sorting and optional <lastmod>."""
     lines = [
@@ -789,9 +796,9 @@ def render_index_html(
   </section>
 
   <section class="panel">
-    <h2>Staged 10,000-URL Chunks</h2>
+    <h2>Stable Hash-Sharded Chunks (&lt;10,000 URLs Each)</h2>
     <table class="res-table">
-      <thead><tr><th>Chunk</th><th>Datasets</th><th>Flat Sitemap URL</th></tr></thead>
+      <thead><tr><th>Shard</th><th>Datasets</th><th>Flat Sitemap URL</th></tr></thead>
       <tbody>
         {"".join(part_rows)}
       </tbody>
@@ -893,35 +900,51 @@ def preserve_unchanged_modified(records: list[dict], jsonl_gz_path: str) -> tupl
 def main():
     t_start = time.time()
     force_refresh = os.environ.get("FORCE_REFRESH", "0") == "1" or "--force" in sys.argv
+    from_jsonl = "--from-jsonl" in sys.argv
 
-    reported_count, raw_ckan = harvest_ckan_catalog(force_refresh=force_refresh)
+    if from_jsonl:
+        by_slug: dict[str, dict] = {}
+        with gzip.open(JSONL_GZ_FILE, "rt", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                rec = json.loads(line)
+                if rec.get("slug"):
+                    by_slug[rec["slug"]] = rec
+        records = [by_slug[s] for s in sorted(by_slug.keys())]
+        total = len(records)
+        reported_count = total
+        print(f"[jsonl] Loaded {total:,} normalized datasets from {JSONL_GZ_FILE}", flush=True)
+    else:
+        reported_count, raw_ckan = harvest_ckan_catalog(force_refresh=force_refresh)
 
-    by_slug: dict[str, dict] = {}
-    for raw in raw_ckan:
-        rec = normalize_record(raw)
-        if rec:
-            by_slug[rec["slug"]] = rec
+        by_slug = {}
+        for raw in raw_ckan:
+            rec = normalize_record(raw)
+            if rec:
+                by_slug[rec["slug"]] = rec
 
-    records = [by_slug[s] for s in sorted(by_slug.keys())]
-    total = len(records)
-    print(f"[norm] Normalized {total:,} unique datasets (reported={reported_count:,})", flush=True)
+        records = [by_slug[s] for s in sorted(by_slug.keys())]
+        total = len(records)
+        print(f"[norm] Normalized {total:,} unique datasets (reported={reported_count:,})", flush=True)
 
-    # Sanity guard: abort before mutating repo if API returned incomplete set
-    min_floor = max(MIN_EXPECTED_DATASETS, int(reported_count * 0.95))
-    if total < min_floor:
-        raise RuntimeError(
-            f"Sanity guard triggered: only harvested {total:,} datasets (minimum required: {min_floor:,}). "
-            "Aborting without modifying existing mirror."
-        )
+        # Sanity guard: abort before mutating repo if API returned incomplete set
+        min_floor = max(MIN_EXPECTED_DATASETS, int(reported_count * 0.95))
+        if total < min_floor:
+            raise RuntimeError(
+                f"Sanity guard triggered: only harvested {total:,} datasets (minimum required: {min_floor:,}). "
+                "Aborting without modifying existing mirror."
+            )
 
-    preserved_mod, preserved_temp = preserve_unchanged_modified(records, JSONL_GZ_FILE)
-    if preserved_mod:
-        extra = f", including {preserved_temp:,} rolling SDE temporal end-dates" if preserved_temp else ""
-        print(
-            f"[norm] Preserved previous modified date on {preserved_mod:,} unchanged datasets"
-            f" (suppressed timestamp-only churn{extra})",
-            flush=True,
-        )
+        preserved_mod, preserved_temp = preserve_unchanged_modified(records, JSONL_GZ_FILE)
+        if preserved_mod:
+            extra = f", including {preserved_temp:,} rolling SDE temporal end-dates" if preserved_temp else ""
+            print(
+                f"[norm] Preserved previous modified date on {preserved_mod:,} unchanged datasets"
+                f" (suppressed timestamp-only churn{extra})",
+                flush=True,
+            )
 
     os.makedirs(DATASET_DIR, exist_ok=True)
     os.makedirs(ASSETS_DIR, exist_ok=True)
@@ -959,11 +982,14 @@ def main():
     write_if_changed(URLS_FILE, "\n".join(u for u, _ in mirror_entries) + "\n")
     write_if_changed(DIRECT_URLS_FILE, "\n".join(u for u, _ in direct_entries) + "\n")
 
-    # Build staged 10,000-URL mirror chunks
+    # Build stable SHA-256 hash-sharded mirror chunks (<10,000 URLs each; zero cross-shard cascade churn)
     expected_sitemaps = set()
+    shard_buckets: list[list[tuple[str, str]]] = [[] for _ in range(NUM_SHARDS)]
+    for rec in records:
+        shard_buckets[shard_index_for_slug(rec["slug"])].append((rec["mirror_url"], rec["modified"]))
+
     part_files: list[tuple[str, int]] = []
-    for idx, start in enumerate(range(0, total, CHUNK_SIZE), start=1):
-        chunk = mirror_entries[start : start + CHUNK_SIZE]
+    for idx, chunk in enumerate(shard_buckets, start=1):
         fname = f"data_nasa_gov_part{idx}.xml"
         expected_sitemaps.add(fname)
         write_if_changed(os.path.join(SITEMAPS_DIR, fname), build_flat_sitemap_xml(chunk))

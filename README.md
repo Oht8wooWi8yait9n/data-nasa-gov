@@ -50,7 +50,7 @@ All sitemaps use flat `<urlset>` XML (no `<sitemapindex>` nesting) for direct co
 | **Complete Mirror XML Sitemap (Recommended for Onyx — 36,514 URLs)** | `https://oht8woowi8yait9n.github.io/data-nasa-gov/sitemap.xml` |
 | **Alias Mirror XML Sitemap** | `https://oht8woowi8yait9n.github.io/data-nasa-gov/data_nasa_gov_sitemap.xml` |
 | **Direct Live NASA XML Sitemap (`data.nasa.gov`)** | `https://oht8woowi8yait9n.github.io/data-nasa-gov/data_nasa_gov_direct_sitemap.xml` |
-| **Staged 10,000-URL Chunks (Zero Overlap)** | `sitemaps/data_nasa_gov_part1.xml` (10,000) &bull; `part2.xml` (10,000) &bull; `part3.xml` (10,000) &bull; `part4.xml` (6,514) |
+| **Stable Hash-Sharded Chunks (<10k Each, Zero Overlap/Cascade)** | `sitemaps/data_nasa_gov_part1.xml` (9,285) &bull; `part2.xml` (9,102) &bull; `part3.xml` (9,057) &bull; `part4.xml` (9,110) |
 | **Plain-Text URL Indexes** | [`data_nasa_gov_urls.txt`](data_nasa_gov_urls.txt) &bull; [`data_nasa_gov_direct_urls.txt`](data_nasa_gov_direct_urls.txt) |
 | **Compressed Unified JSONL Dataset** | [`data_nasa_gov_records.jsonl.gz`](data_nasa_gov_records.jsonl.gz) |
 
@@ -61,11 +61,14 @@ All sitemaps use flat `<urlset>` XML (no `<sitemapindex>` nesting) for direct co
 1. **Onyx Web Connector**:
    - **Connector Name**: `NASA Open Data Portal (data.nasa.gov)`
    - **Scrape Type / Indexing Mode**: `Sitemap`
-   - **Sitemap URL (Complete Catalog — 36,514 URLs)**:
+   - **Recommended Sitemap URLs (4 Stable Hash-Sharded Chunks, <10k URLs each — keeps each Onyx index/prune run under ~3h, well within Onyx's 6h/7h timeouts)**:
      ```text
-     https://oht8woowi8yait9n.github.io/data-nasa-gov/sitemap.xml
+     https://oht8woowi8yait9n.github.io/data-nasa-gov/sitemaps/data_nasa_gov_part1.xml
+     https://oht8woowi8yait9n.github.io/data-nasa-gov/sitemaps/data_nasa_gov_part2.xml
+     https://oht8woowi8yait9n.github.io/data-nasa-gov/sitemaps/data_nasa_gov_part3.xml
+     https://oht8woowi8yait9n.github.io/data-nasa-gov/sitemaps/data_nasa_gov_part4.xml
      ```
-   - *(Optional: use the staged 10k chunks `sitemaps/data_nasa_gov_part1.xml`–`part4.xml` or any domain sitemap in Section 2 to ingest specific themes such as `theme_biological-and-physical-sciences.xml`.)*
+   - *(Complete single-file mirror `sitemap.xml` and theme sitemaps in Section 2 remain available, though `sitemap.xml` at 36k+ URLs exceeds Onyx's 7h Celery `visibility_timeout`.)*
 2. **Onyx URL Rewrite Rule**:
    - **Source Prefix**:
      ```text

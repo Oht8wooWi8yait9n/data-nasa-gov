@@ -927,7 +927,6 @@
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/carbontracker-lagrange-south-america-oco-2-vertical-profile-of-footprints-v1-cms-ctl-sa-oc-8507b</loc><lastmod>2026-11-16</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/cardamom-carbon-water-energy-reanalysis-v1100-1-2001-2021</loc><lastmod>2026-11-16</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/carruthers-nfi-level-0-images</loc><lastmod>2026-08-24</lastmod></url>
-  <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/carruthers-nfi-level-0-images-83327</loc><lastmod>2026-11-16</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/carve-ch4-co2-and-co-atmospheric-concentrations-carve-tower-alaska-2012-2014-efc1e</loc><lastmod>2026-11-16</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/carve-in-flight-videos-from-the-carve-aircraft-alaska-2012-2015-2f6d1</loc><lastmod>2026-11-16</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/carve-l1-daily-flight-path-and-winds-data-alaska-2015-9bbe1</loc><lastmod>2026-11-16</lastmod></url>
@@ -2646,9 +2645,8 @@
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-16-not-compton-getting-corrected-surv-27877</loc><lastmod>2026-11-16</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-16-not-compton-getting-corrected-surv-64dd9</loc><lastmod>2026-11-16</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-no-survi-3aa28</loc><lastmod>2026-11-16</lastmod></url>
-  <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-no-survi-8829b</loc><lastmod>2026-11-16</lastmod></url>
-  <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-not-surv-d64c2</loc><lastmod>2026-11-16</lastmod></url>
-  <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-not-surv-e2d72</loc><lastmod>2026-11-16</lastmod></url>
+  <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-no-survi-fd6ce</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-not-surv-01bc4</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-0d449</loc><lastmod>2026-11-16</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-0e649</loc><lastmod>2026-10-26</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-16d5e</loc><lastmod>2026-11-16</lastmod></url>
@@ -2656,20 +2654,23 @@
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-1f025</loc><lastmod>2026-10-26</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-23f3a</loc><lastmod>2026-11-16</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-26e4a</loc><lastmod>2026-11-16</lastmod></url>
+  <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-27007</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-29b92</loc><lastmod>2026-11-16</lastmod></url>
-  <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-2d6d7</loc><lastmod>2026-11-16</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-318d6</loc><lastmod>2026-11-16</lastmod></url>
+  <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-39a7a</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-4d06d</loc><lastmod>2026-11-16</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-70f41</loc><lastmod>2026-11-16</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-794c5</loc><lastmod>2026-10-26</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-8764d</loc><lastmod>2026-10-26</lastmod></url>
-  <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-90c71</loc><lastmod>2026-11-23</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-9e18d</loc><lastmod>2026-10-26</lastmod></url>
-  <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-becfa</loc><lastmod>2026-11-16</lastmod></url>
+  <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-b5a06</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-d521d</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-e3e00</loc><lastmod>2026-11-16</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-f248e</loc><lastmod>2026-10-26</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-f2e50</loc><lastmod>2026-10-26</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-compton-getting-corrected-survival-f5ba8</loc><lastmod>2026-11-16</lastmod></url>
+  <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-no-compton-getting-correction-no-s-42938</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-no-compton-getting-correction-no-s-fbd48</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-no-compton-getting-correction-surv-6adab</loc><lastmod>2026-09-14</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-no-compton-getting-correction-surv-72c09</loc><lastmod>2026-10-26</lastmod></url>
   <url><loc>https://oht8woowi8yait9n.github.io/data-nasa-gov/dataset/ibex-high-energy-neutral-atom-imager-hi-data-release-18-no-compton-getting-correction-surv-997e5</loc><lastmod>2026-11-16</lastmod></url>

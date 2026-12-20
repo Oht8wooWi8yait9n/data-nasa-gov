@@ -832,8 +832,6 @@ https://data.nasa.gov/dataset/advanced-scatterometer-ascat-cpex
 https://data.nasa.gov/dataset/advanced-scatterometer-ascat-cpex-v1
 https://data.nasa.gov/dataset/advanced-solid-state-array-spectroradiometer-asas
 https://data.nasa.gov/dataset/advanced-space-power-systems-asps-advanced-microelectromechanical-mems-photovoltaic-system
-https://data.nasa.gov/dataset/advanced-spaceborne-thermal-emission-and-reflection-radiometer-aster
-https://data.nasa.gov/dataset/advanced-spaceborne-thermal-emission-and-reflection-radiometer-aster-9678b
 https://data.nasa.gov/dataset/advanced-vertical-atmospheric-profiling-system-dropsondes-avaps-impacts
 https://data.nasa.gov/dataset/advanced-vertical-atmospheric-profiling-system-dropsondes-avaps-impacts-v1
 https://data.nasa.gov/dataset/advanced-vertical-atmospheric-profiling-system-dropsondes-avaps-whymsie
@@ -8617,8 +8615,6 @@ https://data.nasa.gov/dataset/global-land-survey-1990
 https://data.nasa.gov/dataset/global-land-survey-2005
 https://data.nasa.gov/dataset/global-land-survey-2005-islands-eo1
 https://data.nasa.gov/dataset/global-land-survey-2010
-https://data.nasa.gov/dataset/global-landslide-catalog-export
-https://data.nasa.gov/dataset/global-landslide-catalog-export-f07b6
 https://data.nasa.gov/dataset/global-landslide-hazard-distribution
 https://data.nasa.gov/dataset/global-landslide-hazard-distribution-67976
 https://data.nasa.gov/dataset/global-landslide-mortality-risks-and-distribution
@@ -15776,8 +15772,6 @@ https://data.nasa.gov/dataset/metagenome-profiling-of-feces-from-mice-flown-on-t
 https://data.nasa.gov/dataset/metagenome-profiling-of-feces-from-mice-flown-on-the-rrrm-1-mission
 https://data.nasa.gov/dataset/metagenomic-analysis-of-feces-from-mice-flown-on-the-rr-6-mission-27781
 https://data.nasa.gov/dataset/metagenomic-analysis-of-feces-from-mice-flown-on-the-rr-9-mission-b8723
-https://data.nasa.gov/dataset/meteorite-landings
-https://data.nasa.gov/dataset/meteorite-landings-api
 https://data.nasa.gov/dataset/meteorites-cpt
 https://data.nasa.gov/dataset/meteoroid-orbits
 https://data.nasa.gov/dataset/meteoroid-orbits-v1-0
@@ -16760,11 +16754,7 @@ https://data.nasa.gov/dataset/modeling-of-activities-as-fuzzy-temporal-multivari
 https://data.nasa.gov/dataset/modeling-of-non-stationary-autoregressive-alpha-stable-processe
 https://data.nasa.gov/dataset/modeling-propagation-of-gas-path-damage
 https://data.nasa.gov/dataset/modeling-sio2-ion-impurities-aging-in-insulated-gate-power-devices-under-temperature-and-v
-https://data.nasa.gov/dataset/moderate-resolution-imaging-spectroradiometer-modis-aqua
-https://data.nasa.gov/dataset/moderate-resolution-imaging-spectroradiometer-modis-aqua-37680
 https://data.nasa.gov/dataset/moderate-resolution-imaging-spectroradiometer-modis-cpex-v1-0522f
-https://data.nasa.gov/dataset/moderate-resolution-imaging-spectroradiometer-modis-terra
-https://data.nasa.gov/dataset/moderate-resolution-imaging-spectroradiometer-modis-terra-ba86f
 https://data.nasa.gov/dataset/modified-copernicus-digital-elevation-models-used-by-the-nasa-isro-synthetic-aperture-rada
 https://data.nasa.gov/dataset/modis-airborne-simulator-mas-calibrated-geolocated-radiances-l1b-50m-data-6daf8
 https://data.nasa.gov/dataset/modis-airborne-simulator-mas-l2-cloud-data-f595a
@@ -20229,7 +20219,6 @@ https://data.nasa.gov/dataset/opera-land-surface-disturbance-alert-from-harmoniz
 https://data.nasa.gov/dataset/opera-land-surface-disturbance-annual-from-harmonized-landsat-sentinel-2-product-version-1-0dd70
 https://data.nasa.gov/dataset/opera-radiometric-terrain-corrected-sar-backscatter-from-sentinel-1-static-layers-validate-0bd53
 https://data.nasa.gov/dataset/opera-radiometric-terrain-corrected-sar-backscatter-from-sentinel-1-validated-product-vers-f3131
-https://data.nasa.gov/dataset/opera-surface-displacement-from-sentinel-1-static-layers-validated-product-version-1
 https://data.nasa.gov/dataset/opera-surface-displacement-from-sentinel-1-validated-product-version-1-6b403
 https://data.nasa.gov/dataset/opera-tropospheric-correction-at-zenith-validated-product-version-1
 https://data.nasa.gov/dataset/optical-and-nutrient-dependence-of-quantum-efficiency-on-deque-program-2628d
